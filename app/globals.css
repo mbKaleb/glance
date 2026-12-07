@@ -291,9 +291,9 @@ body {
 .answer {
   font-family: var(--serif);
   font-weight: 300;
-  font-size: clamp(36px, 9vw, 58px);
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  font-size: clamp(18px, 4.5vw, 26px);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   font-variation-settings: "SOFT" 100;
   color: var(--fg);
   min-height: 80px;

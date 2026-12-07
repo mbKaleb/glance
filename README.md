@@ -30,7 +30,7 @@ The `/api/vision` route runs on Vercel Edge by default (`runtime = 'edge'`). Col
 - Model: hardcoded `claude-haiku-4-5` in `app/api/vision/route.ts`. Swap for `claude-sonnet-4-5` / `claude-opus-4-7` for sharper answers at higher cost/latency.
 - Capture resolution: `768px` wide JPEG at 0.78 quality in `page.tsx`. Lower for speed, higher for fine text reading.
 - Loop pause: `700ms` between cycles in `loop()`. The natural throttle is the model's response time.
-- Prompt: edit `PROMPT` in the route file to change behavior (translator, OCR reader, tutor, etc.).
+- Prompt: GRE study mode — `PROMPT_STUDY` in the route file returns question type, answer, short explanation, and the trap. Starts paused; tap Send per question.
 
 ## Hardening ideas (not done)
 

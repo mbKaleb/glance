@@ -2,15 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
-const PROMPT_ANALYZE =
-  'Look at this camera frame. Identify what is being asked, shown, or needs solving. ' +
-  'Produce a complete, accurate answer.';
-
-const PROMPT_FORMAT =
-  'Now output ONLY the answer in exactly the form the question or context demands. ' +
-  'If it is a number, output just the number. If a word, just the word. If a sentence, just the sentence. ' +
-  'No labels, no explanation, no punctuation beyond what the answer itself requires.' + 
-  'Each answer its own line.';
+const PROMPT_STUDY =
+  'You are a GRE tutor. This camera frame shows a GRE practice question. ' +
+  'Reply in exactly this format, plain text, no markdown:\n' +
+  'Type: <section and question type, e.g. Quant Comparison, Text Completion, Sentence Equivalence, Reading Comprehension, Data Interpretation>\n' +
+  'Answer: <the correct choice(s) or value>\n' +
+  'Why: <2-3 short sentences showing the fastest reliable way to get there>\n' +
+  'Trap: <the tempting wrong answer and why it is wrong>\n' +
+  'If no GRE question is clearly visible, reply only: No question in view.';
 
 function extractText(data: { content: Array<{ type: string; text?: string }> }): string {
   return data.content
@@ -30,7 +29,7 @@ async function callClaude(key: string, messages: object[]): Promise<Response> {
     },
     body: JSON.stringify({
       model: 'claude-opus-4-6',
-      max_tokens: 300,
+      max_tokens: 500,
       messages,
     }),
   });
@@ -49,47 +48,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing key or image' }, { status: 400 });
   }
 
-  // Pass 1: analyze the image
-  const r1 = await callClaude(key, [
+  const r = await callClaude(key, [
     {
       role: 'user',
       content: [
         { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
-        { type: 'text', text: PROMPT_ANALYZE },
+        { type: 'text', text: PROMPT_STUDY },
       ],
     },
   ]);
 
-  if (!r1.ok) {
+  if (!r.ok) {
     let detail = '';
-    try { const j = await r1.json(); detail = j?.error?.message || JSON.stringify(j).slice(0, 200); }
-    catch { detail = await r1.text(); }
-    return NextResponse.json({ error: detail }, { status: r1.status });
+    try { const j = await r.json(); detail = j?.error?.message || JSON.stringify(j).slice(0, 200); }
+    catch { detail = await r.text(); }
+    return NextResponse.json({ error: detail }, { status: r.status });
   }
 
-  const d1 = await r1.json();
-  const analysis = extractText(d1);
-
-  // Pass 2: reformat into exact answer only
-  const r2 = await callClaude(key, [
-    {
-      role: 'user',
-      content: [
-        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
-        { type: 'text', text: PROMPT_ANALYZE },
-      ],
-    },
-    { role: 'assistant', content: analysis },
-    { role: 'user', content: PROMPT_FORMAT },
-  ]);
-
-  if (!r2.ok) {
-    let detail = '';
-    try { const j = await r2.json(); detail = j?.error?.message || JSON.stringify(j).slice(0, 200); }
-    catch { detail = await r2.text(); }
-    return NextResponse.json({ error: detail }, { status: r2.status });
-  }
-
-  const d2 = await r2.json();
-  return NextResponse.json({ text: extractText(d2) });
+  const d = await r.json();
+  return NextResponse.json({ text: extractText(d) });
 }

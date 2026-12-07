@@ -14,14 +14,14 @@ export default function Page() {
   const [status, setStatus] = useState<Status>('watching');
   const [toast, setToast] = useState('');
   const [toastShown, setToastShown] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const runningRef = useRef(false);
-  const pausedRef = useRef(false);
+  const pausedRef = useRef(true);
   const keyRef = useRef('');
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sendNowRef = useRef(false);
@@ -40,6 +40,7 @@ export default function Page() {
       setStarted(true);
       await new Promise(r => requestAnimationFrame(() => r(null)));
       await startCamera();
+      setAnswer('Point at a question, tap Send.');
       runningRef.current = true;
       loop();
     } catch (e) {
@@ -187,7 +188,7 @@ export default function Page() {
             <br />
             <em>say it.</em>
           </h1>
-          <p>Your camera, narrated continuously by Claude. Point. Watch. No taps required.</p>
+          <p>Point at a GRE practice question and tap Send. Claude names the question type, explains the answer, and flags the trap.</p>
         </div>
 
         <div className="form">
@@ -237,7 +238,7 @@ export default function Page() {
       </div>
 
       <div className="caption">
-        <div className="caption-meta">Claude · Live</div>
+        <div className="caption-meta">Claude · GRE Study</div>
         <div className={`answer${answerThinking ? ' thinking' : ''}`}>{answer}</div>
       </div>
 
